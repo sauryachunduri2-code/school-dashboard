@@ -64,8 +64,11 @@ export function UpNext({ items, lists, calendars, onPick }: { items: TodoItem[];
   );
 }
 
-/** Before starting: today's open items (tasks and to-do events). The highlighted one is what Start will focus on. */
-export function TaskPicker({ items, lists, calendars, selectedId, suggestedId, onPick }: { items: TodoItem[]; lists: List[]; calendars: CalendarRow[]; selectedId: string | null; suggestedId: string | null; onPick: (i: TodoItem) => void }) {
+/**
+ * Before starting: today's open items (tasks and to-do events), then "Free focus" for a timer with nothing attached.
+ * The highlighted one is what Start will focus on; `selectedId` null means free focus.
+ */
+export function TaskPicker({ items, lists, calendars, selectedId, suggestedId, onPick, onPickFree }: { items: TodoItem[]; lists: List[]; calendars: CalendarRow[]; selectedId: string | null; suggestedId: string | null; onPick: (i: TodoItem) => void; onPickFree: () => void }) {
   return (
     <section aria-label="Pick something to focus on" className="focus-aux min-w-0">
       <Heading>Today&apos;s list</Heading>
@@ -103,6 +106,22 @@ export function TaskPicker({ items, lists, calendars, selectedId, suggestedId, o
               </li>
             );
           })}
+          <li>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selectedId === null}
+              className={`flex w-full items-start gap-3 rounded-md px-3 py-1.5 text-left transition-colors ${selectedId === null ? "bg-sheet2" : "hover:bg-sheet2/70"}`}
+              style={selectedId === null ? { boxShadow: "inset 3px 0 0 var(--accent)" } : undefined}
+              onClick={onPickFree}
+            >
+              <span className="mt-[0.4rem] h-2 w-2 shrink-0 rounded-full border border-ink3" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[0.95rem]">Free focus</span>
+                <span className="block text-xs text-ink3">Just a timer, nothing attached</span>
+              </span>
+            </button>
+          </li>
         </ul>
       )}
     </section>

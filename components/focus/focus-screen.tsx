@@ -96,6 +96,9 @@ function resolveTarget(id: string | null, tasks: Task[], todo: TodoItem[], event
   return event ? { kind: "event", event, item } : null;
 }
 
+/** `picked` value for "Free focus": a timer with nothing attached, chosen over the suggestion. */
+const FREE = "free";
+
 /** The wall clock, read only from event handlers. */
 const clockNow = () => Date.now();
 
@@ -153,7 +156,7 @@ export function FocusScreen() {
 
   // The target is looked up by "task:<id>" / "event:<id>". An open session wins; a free-focus session has none.
   const openId = open ? (open.event_id ? `event:${open.event_id}` : open.task_id ? `task:${open.task_id}` : null) : null;
-  const targetId = open ? openId : (picked ?? paramId ?? suggestionId);
+  const targetId = open ? openId : picked === FREE ? null : (picked ?? paramId ?? suggestionId);
   const target = resolveTarget(targetId, tasks, todo, events);
   const task = target?.kind === "task" ? target.task : null;
   const event = target?.kind === "event" ? target.event : null;
@@ -255,6 +258,12 @@ export function FocusScreen() {
     setPicked(id);
     setSummary(null);
     setUrl(id);
+  }
+
+  function pickFree() {
+    setPicked(FREE);
+    setSummary(null);
+    setUrl(null);
   }
 
   const pickItem = (i: TodoItem) => {
@@ -774,7 +783,7 @@ export function FocusScreen() {
         {/* right: what's next */}
         <div className="order-4 grid min-w-0 content-center gap-5 lg:self-center">
           {soon && !summary && <EventWarning event={soon.event} minutes={soon.minutes} />}
-          {ready ? <TaskPicker items={pickable} lists={lists} calendars={calendars} selectedId={targetId} suggestedId={suggestionId} onPick={pickItem} /> : <UpNext items={upNext} lists={lists} calendars={calendars} onPick={pickUpNext} />}
+          {ready ? <TaskPicker items={pickable} lists={lists} calendars={calendars} selectedId={targetId} suggestedId={suggestionId} onPick={pickItem} onPickFree={pickFree} /> : <UpNext items={upNext} lists={lists} calendars={calendars} onPick={pickUpNext} />}
         </div>
       </main>
 
