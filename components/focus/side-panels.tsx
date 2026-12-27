@@ -72,58 +72,55 @@ export function TaskPicker({ items, lists, calendars, selectedId, suggestedId, o
   return (
     <section aria-label="Pick something to focus on" className="focus-aux min-w-0">
       <Heading>Today&apos;s list</Heading>
-      {items.length === 0 ? (
-        <p className="text-sm text-ink3">Nothing due today. You can still start a timer without a task.</p>
-      ) : (
-        <ul className="grid gap-0.5" role="radiogroup" aria-label="Item to focus on">
-          {items.slice(0, 8).map((i) => {
-            const id = itemId(i);
-            const on = id === selectedId;
-            const list = lists.find((l) => l.id === i.listId);
-            const est = estimateMinutes(i);
-            return (
-              <li key={i.key}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  className={`flex w-full items-start gap-3 rounded-md px-3 py-1.5 text-left transition-colors ${on ? "bg-sheet2" : "hover:bg-sheet2/70"}`}
-                  style={on ? { boxShadow: "inset 3px 0 0 var(--accent)" } : undefined}
-                  onClick={() => onPick(i)}
-                >
-                  <span className="mt-[0.4rem]">
-                    <ListDot color={itemColor(i.listId, i.event?.calendar_id ?? null, lists, calendars)} size={8} />
+      {items.length === 0 && <p className="mb-2 text-sm text-ink3">Nothing due today.</p>}
+      <ul className="grid gap-0.5" role="radiogroup" aria-label="Item to focus on">
+        {items.slice(0, 8).map((i) => {
+          const id = itemId(i);
+          const on = id === selectedId;
+          const list = lists.find((l) => l.id === i.listId);
+          const est = estimateMinutes(i);
+          return (
+            <li key={i.key}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={on}
+                className={`flex w-full items-start gap-3 rounded-md px-3 py-1.5 text-left transition-colors ${on ? "bg-sheet2" : "hover:bg-sheet2/70"}`}
+                style={on ? { boxShadow: "inset 3px 0 0 var(--accent)" } : undefined}
+                onClick={() => onPick(i)}
+              >
+                <span className="mt-[0.4rem]">
+                  <ListDot color={itemColor(i.listId, i.event?.calendar_id ?? null, lists, calendars)} size={8} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[0.95rem]">{i.title}</span>
+                  <span className="num block text-xs text-ink3">
+                    {list?.name ?? (i.event ? "Calendar" : "Inbox")}
+                    {est ? ` · ${formatTakes(est)}` : ""}
+                    {id === suggestedId ? " · suggested" : ""}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.95rem]">{i.title}</span>
-                    <span className="num block text-xs text-ink3">
-                      {list?.name ?? (i.event ? "Calendar" : "Inbox")}
-                      {est ? ` · ${formatTakes(est)}` : ""}
-                      {id === suggestedId ? " · suggested" : ""}
-                    </span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          <li>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={selectedId === null}
-              className={`flex w-full items-start gap-3 rounded-md px-3 py-1.5 text-left transition-colors ${selectedId === null ? "bg-sheet2" : "hover:bg-sheet2/70"}`}
-              style={selectedId === null ? { boxShadow: "inset 3px 0 0 var(--accent)" } : undefined}
-              onClick={onPickFree}
-            >
-              <span className="mt-[0.4rem] h-2 w-2 shrink-0 rounded-full border border-ink3" aria-hidden />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[0.95rem]">Free focus</span>
-                <span className="block text-xs text-ink3">Just a timer, nothing attached</span>
-              </span>
-            </button>
-          </li>
-        </ul>
-      )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        <li>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selectedId === null}
+            className={`flex w-full items-start gap-3 rounded-md px-3 py-1.5 text-left transition-colors ${selectedId === null ? "bg-sheet2" : "hover:bg-sheet2/70"}`}
+            style={selectedId === null ? { boxShadow: "inset 3px 0 0 var(--accent)" } : undefined}
+            onClick={onPickFree}
+          >
+            <span className="mt-[0.4rem] h-2 w-2 shrink-0 rounded-full border border-ink3" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[0.95rem]">Free focus</span>
+              <span className="block text-xs text-ink3">Just a timer, nothing attached</span>
+            </span>
+          </button>
+        </li>
+      </ul>
     </section>
   );
 }
